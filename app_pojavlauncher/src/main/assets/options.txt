@@ -4,6 +4,7 @@ renderDistance:4
 simulationDistance:5
 graphicsMode:0
 maxFps:30
+guiScale:2
 mipmapLevels:0
 entityShadows:false
 particles:2

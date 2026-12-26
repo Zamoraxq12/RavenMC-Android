@@ -103,8 +103,8 @@ android {
         applicationId "net.ravenmc.launcher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 2
-        versionName "0.1.1"
+        versionCode 3
+        versionName "0.1.2"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {

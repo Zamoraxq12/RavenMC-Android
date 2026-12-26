@@ -47,6 +47,9 @@ public class RavenLight {
             "config/zrrotom/carga/icono_64.png", "config/zrrotom/carga/icono_128.png", "config/zrrotom/carga/icono_256.png"
     };
 
+    /** Huella de los botones que traían la 0.1.0 y la 0.1.1. */
+    private static final String BOTONES_011 = "bb1d3ef153753d122f8dfd63bd364dc3ea35f146";
+
     /** true cuando ya se revisó todo y el siguiente JUGAR abre el juego. */
     private static boolean sListo = false;
 
@@ -110,6 +113,8 @@ public class RavenLight {
             Tools.copyAssetFile(ctx, "raven/" + nombre, destino.getParent(), !nombre.equals("servers.dat"));
         }
 
+        pasarDeLa011(ctx, juego, marcas);
+
         Lista lista;
         try {
             String texto = DownloadUtils.downloadString(LISTA);
@@ -135,6 +140,20 @@ public class RavenLight {
             perfil.javaArgs = "-XX:UseAVX=0 -XX:+UseSerialGC";
         LauncherProfiles.write();
         marcas.edit().putBoolean("instalado", true).apply();
+    }
+
+    /** Quien probó la 0.1.0 o la 0.1.1 recibe los botones en español y el menú más chico, si no los había cambiado. */
+    private static void pasarDeLa011(Context ctx, File juego, SharedPreferences marcas) throws IOException {
+        if (marcas.getBoolean("v012", false)) return;
+        File botones = new File(Tools.CTRLDEF_FILE);
+        if (botones.isFile() && Tools.compareSHA1(botones, BOTONES_011))
+            Tools.copyAssetFile(ctx, "default.json", botones.getParent(), true);
+        File opciones = new File(juego, "options.txt");
+        if (opciones.isFile()) {
+            String texto = Tools.read(opciones.getAbsolutePath());
+            if (texto.contains("guiScale:0")) Tools.write(opciones.getAbsolutePath(), texto.replace("guiScale:0", "guiScale:2"));
+        }
+        marcas.edit().putBoolean("v012", true).apply();
     }
 
     private static String ponerFabric(Lista lista) throws IOException {
