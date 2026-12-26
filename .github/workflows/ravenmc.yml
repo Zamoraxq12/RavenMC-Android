@@ -1,0 +1,30 @@
+name: RavenMC
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: "9.6.1"
+      - name: Idiomas
+        run: bash ./scripts/languagelist_updater.sh
+      - name: Compilar
+        run: gradle :app_pojavlauncher:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RavenMC-apk
+          path: app_pojavlauncher/build/outputs/apk/debug/*.apk

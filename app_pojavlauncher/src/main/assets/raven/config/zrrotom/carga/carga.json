@@ -1,0 +1,10 @@
+{
+  "fondo": "#090911",
+  "barraDesde": "#7B2FE0",
+  "barraHasta": "#D9A6FF",
+  "acento": "#C89BFF",
+  "escala": 2.1,
+  "barraX1": 0.06,
+  "barraX2": 0.5,
+  "barraY": 0.58
+}
