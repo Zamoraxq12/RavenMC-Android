@@ -22,6 +22,14 @@ jobs:
           gradle-version: "9.6.1"
       - name: Idiomas
         run: bash ./scripts/languagelist_updater.sh
+      - name: Texturas de RavenMC
+        env:
+          CLAVE: ${{ secrets.CLAVE_TEXTURAS }}
+        run: |
+          if [ -n "$CLAVE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:CLAVE -in raven/texturas.enc -out app_pojavlauncher/src/main/assets/raven/RavenMC-texturas.zip
+            echo "9e382d5fcef927b99defc7ce5cc2ba5f0bb097c5  app_pojavlauncher/src/main/assets/raven/RavenMC-texturas.zip" | sha1sum -c
+          fi
       - name: Compilar
         run: gradle :app_pojavlauncher:assembleDebug
       - uses: actions/upload-artifact@v4

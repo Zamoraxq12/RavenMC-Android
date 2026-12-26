@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.Architecture;
+import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -20,6 +21,7 @@ import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -39,6 +41,7 @@ public class RavenLight {
     /** Identificador fijo del perfil de RavenMC (el mismo de assets/launcher_profiles.json). */
     public static final String PERFIL = "7a1e0c5e-4d43-4c52-8a76-526176656e4c";
     private static final String TAG = "RavenLight";
+    private static final String TEXTURAS = "RavenMC-texturas.zip";
     private static final String[] MARCA = {
             "servers.dat", "config/zrrotom/pantalla-inicio.json", "config/zrrotom/carga/carga.json",
             "config/zrrotom/carga/logo.png", "config/zrrotom/carga/fondo.png", "config/zrrotom/carga/titulo.png",
@@ -61,6 +64,10 @@ public class RavenLight {
         List<String> modsLight = new ArrayList<>();
         List<Archivo> modsLightExtra = new ArrayList<>();
         Archivo texturas;
+    }
+
+    public static boolean esElPerfil() {
+        return PERFIL.equals(LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, ""));
     }
 
     /** Elige el perfil de RavenMC (y lo crea si falta). */
@@ -114,6 +121,7 @@ public class RavenLight {
         }
 
         pasarDeLa011(ctx, juego, marcas);
+        ponerTexturasIncluidas(ctx, juego, marcas);
 
         Lista lista;
         try {
@@ -144,7 +152,7 @@ public class RavenLight {
 
     /** Quien probó la 0.1.0 o la 0.1.1 recibe los botones en español y el menú más chico, si no los había cambiado. */
     private static void pasarDeLa011(Context ctx, File juego, SharedPreferences marcas) throws IOException {
-        if (marcas.getBoolean("v012", false)) return;
+        if (marcas.getBoolean("v013", false)) return;
         File botones = new File(Tools.CTRLDEF_FILE);
         if (botones.isFile() && Tools.compareSHA1(botones, BOTONES_011))
             Tools.copyAssetFile(ctx, "default.json", botones.getParent(), true);
@@ -153,7 +161,9 @@ public class RavenLight {
             String texto = Tools.read(opciones.getAbsolutePath());
             if (texto.contains("guiScale:0")) Tools.write(opciones.getAbsolutePath(), texto.replace("guiScale:0", "guiScale:2"));
         }
-        marcas.edit().putBoolean("v012", true).apply();
+        // Quien aceptó las texturas al entrar las tenía apuntadas como "sí" y el servidor lo sacaba.
+        Tools.copyAssetFile(ctx, "raven/servers.dat", juego.getAbsolutePath(), true);
+        marcas.edit().putBoolean("v013", true).apply();
     }
 
     private static String ponerFabric(Lista lista) throws IOException {
@@ -200,16 +210,37 @@ public class RavenLight {
         Tools.write(puestos.getAbsolutePath(), texto.toString());
     }
 
+    /** Las texturas que ya vienen dentro de la app. Una copia compilada sin ellas simplemente no las pone. */
+    private static void ponerTexturasIncluidas(Context ctx, File juego, SharedPreferences marcas) throws IOException {
+        File destino = new File(juego, "resourcepacks/" + TEXTURAS);
+        int version = BuildConfig.VERSION_CODE;
+        if (!destino.isFile() || marcas.getInt("texturasDeLaApp", 0) != version) {
+            FileUtils.ensureParentDirectory(destino);
+            try {
+                Tools.copyAssetFile(ctx, "raven/" + TEXTURAS, destino.getParent(), true);
+            } catch (FileNotFoundException e) {
+                Log.w(TAG, "Esta copia de la app no trae las texturas");
+                return;
+            }
+            marcas.edit().putInt("texturasDeLaApp", version).apply();
+        }
+        activarTexturas(juego, TEXTURAS, marcas);
+    }
+
     /** Las texturas del servidor van puestas de antes: si llegan al entrar, el juego se recarga entero. */
     private static void ponerTexturas(File juego, Archivo texturas, SharedPreferences marcas) throws IOException {
         if (texturas == null || texturas.archivo == null) return;
         revisarNombre(texturas.archivo, ".zip");
         bajar(texturas, new File(juego, "resourcepacks/" + texturas.archivo), 1, 1);
-        if (texturas.archivo.equals(marcas.getString("texturas", null))) return; // si el jugador las quitó, se respeta
+        activarTexturas(juego, texturas.archivo, marcas);
+    }
+
+    private static void activarTexturas(File juego, String archivo, SharedPreferences marcas) throws IOException {
+        if (archivo.equals(marcas.getString("texturas", null))) return; // si el jugador las quitó, se respeta
         File opciones = new File(juego, "options.txt");
         String texto = opciones.isFile() ? Tools.read(opciones.getAbsolutePath()) : "";
-        Tools.write(opciones.getAbsolutePath(), conTexturas(texto, texturas.archivo));
-        marcas.edit().putString("texturas", texturas.archivo).apply();
+        Tools.write(opciones.getAbsolutePath(), conTexturas(texto, archivo));
+        marcas.edit().putString("texturas", archivo).apply();
     }
 
     static String conTexturas(String opciones, String archivo) {

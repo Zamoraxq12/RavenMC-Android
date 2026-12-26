@@ -849,6 +849,8 @@ public final class Tools {
                 versionInfo.minecraftArguments;
 
         if(profile.isDemo()) mcArguments += " --demo";
+        // RavenMC: JUGAR entra directo al servidor, usando su entrada de servers.dat (sin las texturas al entrar).
+        else if(net.kdt.pojavlaunch.raven.RavenLight.esElPerfil()) mcArguments += " --quickPlayMultiplayer RavenMC.net";
 
         return JSONUtils.insertJSONValueList(splitAndFilterEmpty(mcArguments), varArgMap);
     }
