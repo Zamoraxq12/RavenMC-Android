@@ -60,8 +60,11 @@ public class MainMenuFragment extends Fragment {
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
         // RavenMC solo abre su propio perfil: se esconde lo que confundiría al jugador.
-        for (int id : new int[]{R.id.mc_version_spinner, R.id.edit_profile_button, R.id.install_jar_button, R.id.discord_button, R.id.social_divider})
+        for (int id : new int[]{R.id.install_jar_button, R.id.discord_button, R.id.social_divider})
             view.findViewById(id).setVisibility(View.GONE);
+        // Estos dos sostienen el botón JUGAR en su sitio: solo se vuelven invisibles.
+        for (int id : new int[]{R.id.mc_version_spinner, R.id.edit_profile_button})
+            view.findViewById(id).setVisibility(View.INVISIBLE);
 
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
