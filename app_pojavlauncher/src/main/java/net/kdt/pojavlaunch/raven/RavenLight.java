@@ -158,6 +158,12 @@ public class RavenLight {
         File botones = new File(Tools.CTRLDEF_FILE);
         if (botones.isFile() && (Tools.compareSHA1(botones, BOTONES_011) || Tools.compareSHA1(botones, BOTONES_013)))
             Tools.copyAssetFile(ctx, "default.json", botones.getParent(), true);
+        if (!marcas.getBoolean("v015", false)) {
+            // Hasta la 0.1.4 quedaba apagado en pantallas de menos de 1080, y en BlueStacks el juego salía negro.
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean("alternate_surface", true).commit();
+            LauncherPreferences.PREF_USE_ALTERNATE_SURFACE = true;
+            marcas.edit().putBoolean("v015", true).apply();
+        }
         if (marcas.getBoolean("v013", false)) return;
         File opciones = new File(juego, "options.txt");
         if (opciones.isFile()) {
