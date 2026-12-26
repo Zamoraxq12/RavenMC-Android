@@ -50,6 +50,8 @@ public class RavenLight {
             "config/zrrotom/carga/icono_64.png", "config/zrrotom/carga/icono_128.png", "config/zrrotom/carga/icono_256.png"
     };
 
+    /** Huella de los botones que traían la 0.1.2 y la 0.1.3. */
+    private static final String BOTONES_013 = "a4257e72fa1227022aba14422883d0d143cf48d6";
     /** Huella de los botones que traían la 0.1.0 y la 0.1.1. */
     private static final String BOTONES_011 = "bb1d3ef153753d122f8dfd63bd364dc3ea35f146";
 
@@ -122,6 +124,7 @@ public class RavenLight {
 
         pasarDeLa011(ctx, juego, marcas);
         ponerTexturasIncluidas(ctx, juego, marcas);
+        sinNavegador(juego);
 
         Lista lista;
         try {
@@ -152,10 +155,10 @@ public class RavenLight {
 
     /** Quien probó la 0.1.0 o la 0.1.1 recibe los botones en español y el menú más chico, si no los había cambiado. */
     private static void pasarDeLa011(Context ctx, File juego, SharedPreferences marcas) throws IOException {
-        if (marcas.getBoolean("v013", false)) return;
         File botones = new File(Tools.CTRLDEF_FILE);
-        if (botones.isFile() && Tools.compareSHA1(botones, BOTONES_011))
+        if (botones.isFile() && (Tools.compareSHA1(botones, BOTONES_011) || Tools.compareSHA1(botones, BOTONES_013)))
             Tools.copyAssetFile(ctx, "default.json", botones.getParent(), true);
+        if (marcas.getBoolean("v013", false)) return;
         File opciones = new File(juego, "options.txt");
         if (opciones.isFile()) {
             String texto = Tools.read(opciones.getAbsolutePath());
@@ -164,6 +167,15 @@ public class RavenLight {
         // Quien aceptó las texturas al entrar las tenía apuntadas como "sí" y el servidor lo sacaba.
         Tools.copyAssetFile(ctx, "raven/servers.dat", juego.getAbsolutePath(), true);
         marcas.edit().putBoolean("v013", true).apply();
+    }
+
+    /** El navegador que trae el pad (MCEF) es de PC: aquí no arranca, y baja más de 300 MB. */
+    private static void sinNavegador(File juego) throws IOException {
+        File ajustes = new File(juego, "config/mcef/mcef.properties");
+        FileUtils.ensureParentDirectory(ajustes);
+        Tools.write(ajustes.getAbsolutePath(), "skip-download=true\nuse-cache=true\nuser-agent=null\n"
+                + "download-mirror=https\\://mcef-download.cinemamod.com\n");
+        org.apache.commons.io.FileUtils.deleteQuietly(new File(juego, "mods/mcef-libraries"));
     }
 
     private static String ponerFabric(Lista lista) throws IOException {

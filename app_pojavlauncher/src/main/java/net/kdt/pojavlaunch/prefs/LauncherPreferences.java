@@ -160,9 +160,10 @@ public class LauncherPreferences {
         // Limit the max for 32 bits devices more harshly
         if (is32BitsDevice()) return 696;
 
-        if (deviceRam < 3064) return 936;
-        if (deviceRam < 4096) return 1144;
-        if (deviceRam < 6144) return 1536;
+        // RavenMC: Cobblemon con las texturas ocupa unos 1120 MB fijos; con menos de esto se frena o se cierra.
+        if (deviceRam < 3064) return 1280;
+        if (deviceRam < 4096) return 1536;
+        if (deviceRam < 6144) return 1792;
         return 2048; //Default RAM allocation for 64 bits
     }
 
